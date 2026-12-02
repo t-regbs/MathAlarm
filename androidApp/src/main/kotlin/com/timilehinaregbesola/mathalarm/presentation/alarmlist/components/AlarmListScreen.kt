@@ -237,7 +237,6 @@ fun ListDisplayScreen(
                     .fillMaxSize(),
                 contentAlignment = TopStart,
             ) {
-                val alarmSetText = strings.alarmSet
                 BoxWithConstraints(
                     modifier = Modifier
                         .align(TopCenter)
