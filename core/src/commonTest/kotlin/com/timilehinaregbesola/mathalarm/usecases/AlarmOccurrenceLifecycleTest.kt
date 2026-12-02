@@ -37,14 +37,16 @@ class AlarmOccurrenceLifecycleTest {
         assertFalse(notifications.isNotificationShown(alarm.alarmId))
     }
 
-    @Test fun clearingAlarmsStopsEveryPlayback() = runTest {
-        val alarms = listOf(alarm, alarm.copy(alarmId = 13))
+    @Test fun clearingAlarmsRemovesRowsSchedulesAndNotifications() = runTest {
+        val alarms = listOf(alarm, alarm.copy(alarmId = 13, isSaved = false))
         for (item in alarms) {
             repository.addAlarm(item)
+            backend.schedule(item, time(7))
             notifications.show(item)
         }
         ClearAlarms(repository, DeleteAlarm(repository, backend, notifications))(alarms)
         for (item in alarms) {
+            assertFalse(backend.isAlarmScheduled(item))
             assertFalse(notifications.isNotificationShown(item.alarmId))
             assertNull(repository.findAlarm(item.alarmId))
         }

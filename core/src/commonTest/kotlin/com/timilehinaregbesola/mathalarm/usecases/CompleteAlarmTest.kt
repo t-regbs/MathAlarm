@@ -61,51 +61,25 @@ class CompleteAlarmTest {
     }
 
     @Test
-    fun `test if an alarm is turned off after completion`() = runTest {
+    fun `completing the last occurrence disables the alarm and clears its schedule and notification`() = runTest {
+        val trigger = 1_000L
+        val alarm = baseAlarm.copy(activeAt = trigger, scheduleInitialized = true)
+        alarmRepository.updateAlarm(alarm)
+        alarmInteractor.schedule(alarm, trigger)
+        notificationInteractor.show(alarm)
+
+        completeAlarmUseCase(alarm.alarmId)
+
+        assertFalse(assertNotNull(findAlarmUseCase(alarm.alarmId)).isOn)
+        assertFalse(alarmInteractor.isAlarmScheduled(alarm))
+        assertFalse(notificationInteractor.isNotificationShown(alarm.alarmId))
+    }
+
+    @Test
+    fun `completing an alarm by object disables its stored row`() = runTest {
         completeAlarmUseCase(baseAlarm)
 
-        val result = findAlarmUseCase(baseAlarm.alarmId)
-
-        assertNotNull(result)
-        assertEquals(result.isOn, false)
-    }
-
-    @Test
-    fun `test if an alarm is turned off after completion by id`() = runTest {
-        completeAlarmUseCase(baseAlarm.alarmId)
-
-        val result = findAlarmUseCase(baseAlarm.alarmId)
-
-        assertNotNull(result)
-        assertEquals(result.isOn, false)
-    }
-
-    @Test
-    fun `test if an alarm is cancelled after completion`() = runTest {
-        completeAlarmUseCase(baseAlarm)
-
-        assertFalse(alarmInteractor.isAlarmScheduled(baseAlarm))
-    }
-
-    @Test
-    fun `test if an alarm is cancelled after completion by id`() = runTest {
-        completeAlarmUseCase(baseAlarm.alarmId)
-
-        assertFalse(alarmInteractor.isAlarmScheduled(baseAlarm))
-    }
-
-    @Test
-    fun `test if notification is dismissed after alarm is completed`() = runTest {
-        completeAlarmUseCase(baseAlarm)
-
-        assertFalse(notificationInteractor.isNotificationShown(baseAlarm.alarmId))
-    }
-
-    @Test
-    fun `test if notification is dismissed after alarm is completed by id`() = runTest {
-        completeAlarmUseCase(baseAlarm.alarmId)
-
-        assertFalse(notificationInteractor.isNotificationShown(baseAlarm.alarmId))
+        assertFalse(assertNotNull(findAlarmUseCase(baseAlarm.alarmId)).isOn)
     }
 
     @Test
