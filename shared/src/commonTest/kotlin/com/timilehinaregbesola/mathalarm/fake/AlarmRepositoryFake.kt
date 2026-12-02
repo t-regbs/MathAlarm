@@ -40,8 +40,6 @@ class AlarmRepositoryFake : AlarmDataSource {
 
     override fun getSavedAlarms(): Flow<List<Alarm>> = changes.map { alarms -> alarms.filter { it.isSaved } }
 
-    override suspend fun getLatestAlarmFromDatabase(): Alarm? = alarmMap.values.maxByOrNull { it.alarmId }
-
     override suspend fun findAlarm(id: Long): Alarm? = alarmMap[id]
 
     override suspend fun clear() { alarmMap.clear(); changed() }

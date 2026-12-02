@@ -90,8 +90,8 @@ class AlarmSystemIntegrationTest {
         )
         
         // Step 1: Add and schedule the alarm through the normal flow
-        usecases.addAlarm(alarm)
-        val savedAlarm = alarmRepository.getLatestAlarm()!!
+        val alarmId = usecases.addAlarm(alarm)
+        val savedAlarm = requireNotNull(alarmRepository.findAlarm(alarmId))
         usecases.scheduleAlarm(savedAlarm, reschedule = false)
         
         // Verify alarm is ON
@@ -162,8 +162,8 @@ class AlarmSystemIntegrationTest {
         )
         
         // Add and schedule
-        usecases.addAlarm(alarm)
-        val savedAlarm = alarmRepository.getLatestAlarm()!!
+        val alarmId = usecases.addAlarm(alarm)
+        val savedAlarm = requireNotNull(alarmRepository.findAlarm(alarmId))
         usecases.scheduleAlarm(savedAlarm, reschedule = false)
         
         // Verify scheduled
@@ -202,8 +202,8 @@ class AlarmSystemIntegrationTest {
         )
         
         // Add and schedule
-        usecases.addAlarm(alarm)
-        val savedAlarm = alarmRepository.getLatestAlarm()!!
+        val alarmId = usecases.addAlarm(alarm)
+        val savedAlarm = requireNotNull(alarmRepository.findAlarm(alarmId))
         usecases.scheduleAlarm(savedAlarm, reschedule = false)
         
         // Verify scheduled
@@ -250,8 +250,8 @@ class AlarmSystemIntegrationTest {
             title = "One-time Alarm PendingIntent Regression"
         )
 
-        usecases.addAlarm(alarm)
-        val savedAlarm = alarmRepository.getLatestAlarm()!!
+        val alarmId = usecases.addAlarm(alarm)
+        val savedAlarm = requireNotNull(alarmRepository.findAlarm(alarmId))
         usecases.scheduleAlarm(savedAlarm, reschedule = false)
 
         assertTrue("Alarm should be ON", alarmRepository.findAlarm(savedAlarm.alarmId)!!.isOn)
@@ -291,8 +291,8 @@ class AlarmSystemIntegrationTest {
         )
         
         // Add and schedule
-        usecases.addAlarm(alarm)
-        val savedAlarm = alarmRepository.getLatestAlarm()!!
+        val alarmId = usecases.addAlarm(alarm)
+        val savedAlarm = requireNotNull(alarmRepository.findAlarm(alarmId))
         usecases.scheduleAlarm(savedAlarm, reschedule = false)
         
         // Verify 5 days are scheduled
@@ -349,12 +349,12 @@ class AlarmSystemIntegrationTest {
         )
         
         // Add and schedule both
-        usecases.addAlarm(alarm1)
-        val savedAlarm1 = alarmRepository.getLatestAlarm()!!
+        val alarm1Id = usecases.addAlarm(alarm1)
+        val savedAlarm1 = requireNotNull(alarmRepository.findAlarm(alarm1Id))
         usecases.scheduleAlarm(savedAlarm1, reschedule = false)
         
-        usecases.addAlarm(alarm2)
-        val savedAlarm2 = alarmRepository.getLatestAlarm()!!
+        val alarm2Id = usecases.addAlarm(alarm2)
+        val savedAlarm2 = requireNotNull(alarmRepository.findAlarm(alarm2Id))
         usecases.scheduleAlarm(savedAlarm2, reschedule = false)
         
         // Verify both are scheduled
@@ -406,8 +406,8 @@ class AlarmSystemIntegrationTest {
         )
         
         // Step 1: Schedule the alarm
-        usecases.addAlarm(alarm)
-        val savedAlarm = alarmRepository.getLatestAlarm()!!
+        val alarmId = usecases.addAlarm(alarm)
+        val savedAlarm = requireNotNull(alarmRepository.findAlarm(alarmId))
         usecases.scheduleAlarm(savedAlarm, reschedule = false)
         
         // Verify scheduled
@@ -499,8 +499,8 @@ class AlarmSystemIntegrationTest {
             title = "Daily Alarm"
         )
         
-        usecases.addAlarm(alarm)
-        val savedAlarm = alarmRepository.getLatestAlarm()!!
+        val alarmId = usecases.addAlarm(alarm)
+        val savedAlarm = requireNotNull(alarmRepository.findAlarm(alarmId))
         
         // Simulate boot by clearing scheduled alarms
         shadowAlarmManager.scheduledAlarms.clear()

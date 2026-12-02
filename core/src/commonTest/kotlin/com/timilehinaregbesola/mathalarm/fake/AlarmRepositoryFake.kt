@@ -39,8 +39,6 @@ class AlarmRepositoryFake : AlarmDataSource {
         emit(alarmMap.values.filter { it.isSaved }.sortedByDescending { it.alarmId })
     }
 
-    override suspend fun getLatestAlarmFromDatabase(): Alarm? = alarmMap.values.maxByOrNull { it.alarmId }
-
     override suspend fun findAlarm(id: Long): Alarm? = alarmMap[id]
 
     override suspend fun clear() = alarmMap.clear()

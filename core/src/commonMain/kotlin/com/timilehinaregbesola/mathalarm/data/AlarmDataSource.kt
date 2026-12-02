@@ -16,8 +16,6 @@ interface AlarmDataSource {
 
     fun getSavedAlarms(): Flow<List<Alarm>>
 
-    suspend fun getLatestAlarmFromDatabase(): Alarm?
-
     suspend fun findAlarm(id: Long): Alarm?
 
     suspend fun clear()
