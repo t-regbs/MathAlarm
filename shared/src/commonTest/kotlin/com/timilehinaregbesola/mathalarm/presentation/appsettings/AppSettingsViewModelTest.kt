@@ -2,6 +2,7 @@ package com.timilehinaregbesola.mathalarm.presentation.appsettings
 
 import com.russhwolf.settings.MapSettings
 import com.russhwolf.settings.Settings
+import com.timilehinaregbesola.mathalarm.presentation.whatsnew.AnnouncementFeature
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -15,6 +16,37 @@ import kotlin.test.assertFalse
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppSettingsViewModelTest {
+    @Test
+    fun `unread features follow release order after restart and replay keeps the full batch`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val storage = MapSettings()
+        val released = listOf("math-challenges-v1", "skip-next-alarm-v1", "snooze-settings-v1")
+        try {
+            assertEquals(released, AnnouncementFeature.entries.map { it.id })
+            val model = AppSettingsViewModel(AlarmPreferencesImpl(storage))
+            try {
+                assertEquals(released, model.state.value.unseenAnnouncementIds)
+                model.acknowledgeAnnouncement(released.first())
+            } finally {
+                model.close()
+            }
+
+            val restored = AppSettingsViewModel(AlarmPreferencesImpl(storage))
+            try {
+                assertEquals(released.drop(1), restored.state.value.unseenAnnouncementIds)
+                restored.acknowledgeAnnouncement("skip-next-alarm-v1")
+                assertEquals(listOf("snooze-settings-v1"), restored.state.value.unseenAnnouncementIds)
+                restored.acknowledgeAnnouncement("snooze-settings-v1")
+                assertEquals(emptyList(), restored.state.value.unseenAnnouncementIds)
+                assertEquals(released, restored.state.value.announcementIds)
+            } finally {
+                restored.close()
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     @Test
     fun `failed announcement bootstrap still creates an owner and refresh retries bookkeeping`() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))

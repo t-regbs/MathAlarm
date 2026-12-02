@@ -10,14 +10,11 @@ class AlarmPreferencesMigrationTest {
         for (legacyId in listOf("math-challenges-v1", "skip-next-alarm-v1")) {
             val settings = MapSettings().apply { putString("mathalarm_last_announcement", legacyId) }
             val preferences = AlarmPreferencesImpl(settings)
-            preferences.hasSeenAnnouncement(legacyId) shouldBe true
-            val other = if (legacyId == "math-challenges-v1") "skip-next-alarm-v1" else "math-challenges-v1"
-            preferences.hasSeenAnnouncement(other) shouldBe false
+            preferences.seenAnnouncementIds.value shouldBe setOf(legacyId)
             settings.hasKey("mathalarm_last_announcement") shouldBe false
 
             val recreated = AlarmPreferencesImpl(settings)
-            recreated.hasSeenAnnouncement(legacyId) shouldBe true
-            recreated.hasSeenAnnouncement(other) shouldBe false
+            recreated.seenAnnouncementIds.value shouldBe setOf(legacyId)
         }
     }
 

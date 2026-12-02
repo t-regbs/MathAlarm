@@ -8,7 +8,3 @@ enum class AnnouncementFeature(val id: String) {
     SKIP_NEXT("skip-next-alarm-v1"),
     SNOOZE_SETTINGS("snooze-settings-v1"),
 }
-
-internal fun announcementFeaturesToShow(
-    hasSeen: (String) -> Boolean,
-): List<AnnouncementFeature> = AnnouncementFeature.entries.filter { !hasSeen(it.id) }
