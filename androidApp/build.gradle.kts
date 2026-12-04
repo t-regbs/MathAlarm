@@ -17,8 +17,8 @@ android {
 
     defaultConfig {
         applicationId = "com.timilehinaregbesola.mathalarm"
-        versionCode = 30
-        versionName = "2.8.0"
+        versionCode = 31
+        versionName = "2.8.1"
         minSdk = libs.versions.android.min.sdk.get().toInt()
         targetSdk = libs.versions.android.target.sdk.get().toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
