@@ -46,7 +46,7 @@ class UpdateAlarmTest {
         addAlarmUseCase(alarm)
         native.scheduleSnooze(alarm, 1000)
         val rejecting = object : AlarmInteractor by native {
-            override fun cancelSnooze(alarm: Alarm) { error("Cancellation failed") }
+            override suspend fun cancelSnooze(alarm: Alarm) { error("Cancellation failed") }
         }
 
         assertFailsWith<IllegalStateException> {

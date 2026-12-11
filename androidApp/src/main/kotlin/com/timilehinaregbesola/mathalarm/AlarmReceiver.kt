@@ -66,7 +66,7 @@ class AlarmReceiver : BroadcastReceiver(), KoinComponent {
                 // Pre-migration PendingIntents have no occurrence timestamp. They cannot override
                 // the new, persisted schedule after an upgrade or an edit.
                 if (trigger == null && alarm.scheduleInitialized) return
-                scheduler.consume(intent)
+                scheduler.onIo { consume(intent) }
                 com.timilehinaregbesola.mathalarm.notification.AlarmDeliveryLog.record(context, "received", it, trigger)
                 usecases.showAlarm(it, trigger, intent.getBooleanExtra(EXTRA_SNOOZED, false))
             }

@@ -32,7 +32,7 @@ class AlarmCommandCrashWindowTest {
     private var recovery = true
     private val backend = object : AlarmInteractor by native {
         override fun cancelRecovery(alarm: Alarm) { recovery = false }
-        override fun cancel(alarm: Alarm) { recovery = false; native.cancel(alarm) }
+        override suspend fun cancel(alarm: Alarm) { recovery = false; native.cancel(alarm) }
     }
 
     @Test fun desiredScheduleWriteFailureDoesNotTouchNativeOrUnresolvedState() = runTest {
@@ -113,7 +113,7 @@ class AlarmCommandCrashWindowTest {
     @Test fun completionNativeCancellationFailureKeepsUnresolvedOccurrence() = runTest {
         repository.addAlarm(active)
         val rejecting = object : AlarmInteractor by backend {
-            override fun cancelSnooze(alarm: Alarm) { error("OS cancellation failed") }
+            override suspend fun cancelSnooze(alarm: Alarm) { error("OS cancellation failed") }
         }
         assertFailsWith<IllegalStateException> { CompleteAlarm(repository, rejecting, notifications, clock)(51, 1000) }
         assertEquals(active, repository.findAlarm(51))

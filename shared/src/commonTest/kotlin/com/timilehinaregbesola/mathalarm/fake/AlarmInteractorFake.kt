@@ -22,11 +22,11 @@ class AlarmInteractorFake : AlarmInteractor {
         snoozes[alarm.alarmId] = FakeData(timeInMillis, dateTime)
     }
 
-    override fun cancelSnooze(alarm: Alarm) { snoozes.remove(alarm.alarmId) }
+    override suspend fun cancelSnooze(alarm: Alarm) { snoozes.remove(alarm.alarmId) }
 
-    override fun cancelRegularOccurrences(alarm: Alarm) { alarmMap.remove(alarm.alarmId) }
+    override suspend fun cancelRegularOccurrences(alarm: Alarm) { alarmMap.remove(alarm.alarmId) }
 
-    override fun cancel(alarm: Alarm) {
+    override suspend fun cancel(alarm: Alarm) {
         alarmMap.remove(alarm.alarmId)
         cancelSnooze(alarm)
     }

@@ -115,7 +115,7 @@ class AlarmSettingsViewModelTest {
         val registered = alarmInteractor.getScheduledAlarms()
         var failCancellation = true
         val backend = object : AlarmInteractor by alarmInteractor {
-            override fun cancel(alarm: Alarm) {
+            override suspend fun cancel(alarm: Alarm) {
                 if (failCancellation) error("cancellation unavailable")
                 alarmInteractor.cancel(alarm)
             }
@@ -753,7 +753,7 @@ class AlarmSettingsViewModelTest {
         var canceledSnoozeId: Long? = null
         var platformUpdate: Alarm? = null
         val backend = object : AlarmInteractor by alarmInteractor {
-            override fun cancelSnooze(alarm: Alarm) { canceledSnoozeId = alarm.alarmId }
+            override suspend fun cancelSnooze(alarm: Alarm) { canceledSnoozeId = alarm.alarmId }
             override suspend fun update(alarm: Alarm) { platformUpdate = alarm }
         }
         val commands = usecases.copy(updateAlarm = UpdateAlarm(repository, backend))

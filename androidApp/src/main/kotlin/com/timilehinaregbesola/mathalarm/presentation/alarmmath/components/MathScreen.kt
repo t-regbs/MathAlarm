@@ -87,6 +87,7 @@ import com.timilehinaregbesola.mathalarm.presentation.alarmmath.components.MathS
 import com.timilehinaregbesola.mathalarm.presentation.ui.MathAlarmTheme
 import com.timilehinaregbesola.mathalarm.presentation.ui.shapes
 import com.timilehinaregbesola.mathalarm.presentation.ui.spacing
+import com.timilehinaregbesola.mathalarm.utils.Destinations.AlarmMath
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.InternalCoroutinesApi
@@ -105,10 +106,18 @@ fun MathScreen(
     onAlarmReady: () -> Unit = {},
     handoffPayload: String? = null,
 ) {
+    // The outgoing dialog can receive more taps before Navigation removes its content.
+    val previewEntry = remember { (backStack.lastOrNull() as? AlarmMath)?.takeIf { it.fromSheet } }
+    fun closePreview() {
+        if (previewEntry != null && backStack.size > 1 && backStack.lastOrNull() === previewEntry) {
+            backStack.removeLastOrNull()
+        }
+    }
+
     // Consume Back before Navigation 3 can animate a predictive pop. Rejecting only
     // its completion callback is too late to keep the challenge visibly in place.
     ChallengeBackHandler(enabled = true) {
-        if (fromSheet && backStack.size > 1) backStack.removeLastOrNull()
+        if (fromSheet) closePreview()
     }
     LaunchedEffect(alarm.alarmId, alarm.activeAt, fromSheet, handoffPayload) {
         val ready = viewModel.initializeChallenge(
@@ -153,7 +162,8 @@ fun MathScreen(
                         snackbarJob?.cancel()
                         snackbarHostState.currentSnackbarData?.dismiss()
                         keyboardController?.hide()
-                        if (backStack.size > 1) backStack.removeLastOrNull()
+                        if (fromSheet) closePreview()
+                        else if (backStack.size > 1) backStack.removeLastOrNull()
                     }
                 }
                 viewModel.acknowledgeResult(result.id)
@@ -175,7 +185,7 @@ fun MathScreen(
     val problem = challenge.currentProblem ?: return
     MathScreenContent(
         snackbarHostState = snackbarHostState,
-        onClosePreview = if (fromSheet) ({ backStack.removeLastOrNull() }) else null,
+        onClosePreview = if (fromSheet) ::closePreview else null,
         question = buildQuestionString(problem),
         questionProgress = if (viewModel.questionCount > 1) {
             strings.questionProgress(challenge.questionIndex + 1, viewModel.questionCount)

@@ -10,6 +10,9 @@ import com.timilehinaregbesola.mathalarm.domain.model.Alarm
 import com.timilehinaregbesola.mathalarm.utils.cancelAlarm
 import com.timilehinaregbesola.mathalarm.utils.setExactAlarm
 import com.timilehinaregbesola.mathalarm.utils.toIndex
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
@@ -18,9 +21,14 @@ import kotlin.time.Instant
 class AlarmNotificationScheduler(
     private val context: Context,
     private val logger: Logger,
-    private val idGenerator: PendingIntentIdGenerator = PendingIntentIdGenerator()
+    private val idGenerator: PendingIntentIdGenerator = PendingIntentIdGenerator(),
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val occurrences = context.getSharedPreferences("scheduled_alarm_occurrences", Context.MODE_PRIVATE)
+
+    // Wait for the OS and durable preferences while the caller still owns the command mutex.
+    internal suspend fun <T> onIo(block: AlarmNotificationScheduler.() -> T): T =
+        withContext(ioDispatcher) { block(this@AlarmNotificationScheduler) }
 
     fun scheduleAlarm(alarm: Alarm, timeInMillis: Long) = schedule(alarm, timeInMillis, false)
     fun scheduleSnooze(alarm: Alarm, timeInMillis: Long) = schedule(alarm, timeInMillis, true)

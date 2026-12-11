@@ -9,22 +9,24 @@ class AlarmInteractorImpl(
     private val logger: Logger
 ) : AlarmInteractor {
 
-    override suspend fun schedule(alarm: Alarm, timeInMillis: Long) {
+    override suspend fun schedule(alarm: Alarm, timeInMillis: Long) = alarmManager.onIo {
         logger.d("AlarmInteractorImpl.schedule: alarmId=${alarm.alarmId}, timeInMillis=$timeInMillis")
-        alarmManager.scheduleAlarm(alarm, timeInMillis)
+        scheduleAlarm(alarm, timeInMillis)
     }
 
-    override suspend fun scheduleSnooze(alarm: Alarm, timeInMillis: Long) {
-        alarmManager.scheduleSnooze(alarm, timeInMillis)
+    override suspend fun scheduleSnooze(alarm: Alarm, timeInMillis: Long) = alarmManager.onIo {
+        scheduleSnooze(alarm, timeInMillis)
     }
 
-    override fun cancelRegularOccurrences(alarm: Alarm) = alarmManager.cancelRegularOccurrences(alarm)
+    override suspend fun cancelRegularOccurrences(alarm: Alarm) =
+        alarmManager.onIo { cancelRegularOccurrences(alarm) }
 
-    override fun cancelSnooze(alarm: Alarm) = alarmManager.cancelSnooze(alarm)
+    override suspend fun cancelSnooze(alarm: Alarm) =
+        alarmManager.onIo { cancelSnooze(alarm) }
 
-    override fun cancel(alarm: Alarm) {
+    override suspend fun cancel(alarm: Alarm) = alarmManager.onIo {
         logger.d("AlarmInteractorImpl.cancel: alarmId=${alarm.alarmId}")
-        alarmManager.cancelAlarm(alarm)
+        cancelAlarm(alarm)
     }
 
     override suspend fun update(alarm: Alarm) {

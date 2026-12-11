@@ -22,7 +22,7 @@ interface AlarmInteractor {
 
     suspend fun scheduleSnooze(alarm: Alarm, timeInMillis: Long) = schedule(alarm, timeInMillis)
 
-    fun cancelSnooze(alarm: Alarm) = Unit
+    suspend fun cancelSnooze(alarm: Alarm) = Unit
 
     /** Cancel unresolved recovery only as part of an accepted resolution/invalidation. */
     fun cancelRecovery(alarm: Alarm) = Unit
@@ -32,10 +32,10 @@ interface AlarmInteractor {
      *
      * @param alarm the alarm
      */
-    fun cancel(alarm: Alarm)
+    suspend fun cancel(alarm: Alarm)
 
     /** Cancel regular occurrences without touching a snooze, including one awaiting delivery. */
-    fun cancelRegularOccurrences(alarm: Alarm)
+    suspend fun cancelRegularOccurrences(alarm: Alarm)
 
     /**
      * Updates an existing alarm.

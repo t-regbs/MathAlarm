@@ -13,12 +13,14 @@ import androidx.navigation3.runtime.NavKey
 import cafe.adriel.lyricist.LocalStrings
 import com.timilehinaregbesola.mathalarm.domain.model.Alarm
 import com.timilehinaregbesola.mathalarm.framework.database.AlarmMapper
+import com.timilehinaregbesola.mathalarm.navigation.NavGraph
 import com.timilehinaregbesola.mathalarm.presentation.MainActivity
 import com.timilehinaregbesola.mathalarm.presentation.alarmmath.AlarmMathViewModel
 import com.timilehinaregbesola.mathalarm.presentation.alarmmath.MathProblemOperator
 import com.timilehinaregbesola.mathalarm.presentation.alarmmath.components.MathScreen
 import com.timilehinaregbesola.mathalarm.presentation.ui.MathAlarmTheme
 import com.timilehinaregbesola.mathalarm.utils.Destinations.AlarmList
+import com.timilehinaregbesola.mathalarm.utils.Destinations.AlarmMath
 import com.timilehinaregbesola.mathalarm.utils.Destinations.SettingsSheet
 import com.timilehinaregbesola.mathalarm.utils.strings.EnMathAlarmStrings
 import kotlinx.coroutines.InternalCoroutinesApi
@@ -103,7 +105,7 @@ class MathAnswerReviewTest {
     @Test fun completionDoesNotWaitForPreviousErrorSnackbar() = runAndroidComposeUiTest<MainActivity> {
         val vm = GlobalContext.get().get<AlarmMathViewModel>()
         val host = requireNotNull(activity)
-        val navigation = NavBackStack<NavKey>(AlarmList, SettingsSheet(""))
+        val navigation = NavBackStack<NavKey>(AlarmList, AlarmMath("{}", fromSheet = true))
         runOnUiThread {
             host.setContent {
                 CompositionLocalProvider(LocalStrings provides EnMathAlarmStrings) {
@@ -129,4 +131,76 @@ class MathAnswerReviewTest {
         } finally { runOnUiThread { vm.close() } }
     }
 
+    @Test fun reopeningPreviewAndCancellingRapidlyKeepsEditor() = runAndroidComposeUiTest<MainActivity> {
+        val host = requireNotNull(activity)
+        val labels = EnMathAlarmStrings
+        runOnUiThread {
+            val preferences = host.preferences
+            listOf("math-challenges-v1", "skip-next-alarm-v1", "snooze-settings-v1")
+                .forEach(preferences::markAnnouncementSeen)
+            host.setContent {
+                CompositionLocalProvider(LocalStrings provides labels) {
+                    MathAlarmTheme(darkTheme = false) { NavGraph(preferences, null) }
+                }
+            }
+        }
+        onNodeWithContentDescription("Add alarm").performClick()
+        repeat(2) { attempt ->
+            onNodeWithText(labels.testAlarm.uppercase()).performClick()
+            onNodeWithText(labels.cancel).performTouchInput {
+                repeat(if (attempt == 0) 1 else 3) {
+                    down(center)
+                    advanceEventTime(5)
+                    up()
+                }
+            }
+            waitUntil(timeoutMillis = 10_000) { onNodeWithText(labels.save.uppercase()).isDisplayed() }
+            onNodeWithText(labels.cancel).assertDoesNotExist()
+        }
+    }
+
+    @Test fun rapidCancelOnlyClosesPreview() = withPreview { navigation ->
+        onNodeWithText(EnMathAlarmStrings.cancel).performTouchInput {
+            repeat(3) { click() }
+        }
+        runOnIdle { assertEquals(listOf<NavKey>(AlarmList, SettingsSheet("")), navigation.toList()) }
+    }
+
+    @Test fun selectingChangingAnswerDoesNotCrash() = withPreview {
+        val field = onNode(hasSetTextAction())
+        for (value in listOf("", "1", "12345", "2", "")) {
+            field.performTextReplacement(value)
+            field.performTouchInput { doubleClick() }
+            field.performTextReplacement("")
+            field.performTextReplacement(value)
+            field.performTouchInput { longClick() }
+            field.performTextReplacement("")
+        }
+        field.assertIsDisplayed()
+    }
+
+    private fun withPreview(block: AndroidComposeUiTest<MainActivity>.(NavBackStack<NavKey>) -> Unit) =
+        runAndroidComposeUiTest<MainActivity> {
+            val vm = GlobalContext.get().get<AlarmMathViewModel>()
+            val host = requireNotNull(activity)
+            val preview = AlarmMath("{}", fromSheet = true)
+            val navigation = NavBackStack<NavKey>(AlarmList, SettingsSheet(""), preview)
+            runOnUiThread {
+                host.setContent {
+                    CompositionLocalProvider(LocalStrings provides EnMathAlarmStrings) {
+                        MathAlarmTheme(darkTheme = false) {
+                            if (navigation.lastOrNull() === preview) {
+                                MathScreen(navigation,
+                                    AlarmMapper().mapFromDomainModel(Alarm(questionCount = 2, vibrate = false)),
+                                    viewModel = vm, fromSheet = true)
+                            }
+                        }
+                    }
+                }
+            }
+            try {
+                waitUntil(timeoutMillis = 5_000) { vm.currentProblem != null }
+                block(navigation)
+            } finally { runOnUiThread { vm.close() } }
+        }
 }

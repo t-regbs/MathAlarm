@@ -27,11 +27,11 @@ class AlarmInteractorImpl(
         // Core cancels recovery only after the accepted snooze is durable.
     }
 
-    override fun cancel(alarm: Alarm) = scheduler.cancelAlarm(alarm)
+    override suspend fun cancel(alarm: Alarm) = scheduler.cancelAlarm(alarm)
 
-    override fun cancelRegularOccurrences(alarm: Alarm) = scheduler.cancelRegularOccurrences(alarm)
+    override suspend fun cancelRegularOccurrences(alarm: Alarm) = scheduler.cancelRegularOccurrences(alarm)
 
-    override fun cancelSnooze(alarm: Alarm) {
+    override suspend fun cancelSnooze(alarm: Alarm) {
         scheduler.cancelSnooze(alarm)
     }
 

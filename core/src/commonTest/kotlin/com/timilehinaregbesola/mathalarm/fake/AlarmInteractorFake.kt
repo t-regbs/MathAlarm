@@ -25,15 +25,15 @@ class AlarmInteractorFake : AlarmInteractor {
         times[times.lastIndex] = times.last().copy(snoozed = true)
     }
 
-    override fun cancelSnooze(alarm: Alarm) {
+    override suspend fun cancelSnooze(alarm: Alarm) {
         alarmMap[alarm.alarmId]?.removeAll { it.snoozed }
     }
 
-    override fun cancelRegularOccurrences(alarm: Alarm) {
+    override suspend fun cancelRegularOccurrences(alarm: Alarm) {
         alarmMap[alarm.alarmId]?.removeAll { !it.snoozed }
     }
 
-    override fun cancel(alarm: Alarm) {
+    override suspend fun cancel(alarm: Alarm) {
         alarmMap.remove(alarm.alarmId)
     }
 

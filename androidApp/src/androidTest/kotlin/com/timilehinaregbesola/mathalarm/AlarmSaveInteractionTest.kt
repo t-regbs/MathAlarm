@@ -10,11 +10,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasImeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import androidx.test.platform.app.InstrumentationRegistry
@@ -93,10 +96,14 @@ class AlarmSaveInteractionTest {
                 repeat(5) { iteration ->
                     val title = prefix + "$busy $iteration"
                     onNodeWithContentDescription("Add alarm").performClick()
+                    val titleField = hasSetTextAction() and hasImeAction(ImeAction.Done)
                     waitUntil(timeoutMillis = 5_000) {
-                        onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size == 1
+                        onAllNodes(titleField).fetchSemanticsNodes().size == 1
                     }
-                    onNode(hasSetTextAction()).performTextReplacement(title)
+                    // Finish editing before measuring screen coordinates. A moving IME can
+                    // otherwise receive both taps as keystrokes instead of Save clicks.
+                    onNode(titleField).performTextReplacement(title)
+                    onNode(titleField).performImeAction()
                     val bounds = onNodeWithText(labels.save.uppercase()).fetchSemanticsNode().boundsInWindow
                     val started = CompletableDeferred<Unit>()
                     var workMillis = 0L

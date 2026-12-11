@@ -1,6 +1,8 @@
 package com.timilehinaregbesola.mathalarm
 
 import androidx.room.Room
+import co.touchlab.kermit.Logger
+import com.timilehinaregbesola.mathalarm.notification.AlarmNotificationScheduler
 import android.content.Context
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
@@ -22,6 +24,10 @@ val testModule = module {
     single { TestCoroutineScheduler() }
     single { StandardTestDispatcher(get<TestCoroutineScheduler>()) }
     single { AppCoroutineScope(get<TestDispatcher>()) }
+    single {
+        AlarmNotificationScheduler(androidContext(), Logger.withTag("AlarmNotificationScheduler"),
+            get(), ioDispatcher = get<TestDispatcher>())
+    }
     single<DateTimeProvider> { DateTimeProviderFake() }
     single<AlarmDatabase> {
         Room.inMemoryDatabaseBuilder(androidContext(), AlarmDatabase::class.java)

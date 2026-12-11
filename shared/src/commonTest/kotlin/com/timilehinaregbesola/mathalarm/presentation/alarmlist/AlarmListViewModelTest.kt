@@ -80,7 +80,7 @@ class AlarmListViewModelTest {
         val registered = alarmInteractor.getScheduledAlarms()
         var failCancellation = true
         val backend = object : AlarmInteractor by alarmInteractor {
-            override fun cancel(alarm: Alarm) {
+            override suspend fun cancel(alarm: Alarm) {
                 if (failCancellation) error("cancellation unavailable")
                 alarmInteractor.cancel(alarm)
             }
